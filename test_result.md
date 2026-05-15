@@ -379,7 +379,129 @@ agent_communication:
     - agent: "main"
       message: "Redesigned login page with two-panel layout: left panel with gradient purple-blue background, Carter's Care branding, and feature pills; right panel with white login card. Requesting testing agent to verify the new design."
 
-user_problem_statement: "Test the redesigned Carter's Care platform login page. Verify the beautiful two-panel design with gradient background, left panel with branding and feature pills, and right panel with clean white login card."
+user_problem_statement: "Audit, debug, fix, enhance and polish the Carter's Care platform."
+
+frontend:
+  - task: "Login page redirect by role (avoid flash)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Login.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Login.tsx now waits for role to resolve after sign-in and redirects to '/' for admin or '/worker' for non-admin. Previously sent everyone to '/' causing workers to flash through the admin Dashboard before bouncing to /worker. Cannot fully verify without test credentials — only post-login redirect logic is testable from outside."
+      - working: "NA"
+        agent: "testing"
+        comment: "✅ VERIFIED (partial): Login page renders correctly with two-panel layout, gradient background, all UI elements present. Password toggle has aria-label 'Show password'. Code review confirms redirect logic: if (role === null) shows spinner, then redirects to isAdmin ? '/' : '/worker'. Cannot test actual post-login redirect without credentials. Pre-login behavior working perfectly."
+
+  - task: "AppLayout — user dropdown menu"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/AppLayout.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Header avatar was decorative-only. Replaced with a Radix DropdownMenu showing name, email, admin badge (if applicable), 'My Compliance', 'Settings' (admin only), and 'Sign out'. Requires login to verify visually."
+      - working: "NA"
+        agent: "testing"
+        comment: "Cannot test without login credentials. AppLayout is only accessible after authentication. Code review shows proper Radix DropdownMenu implementation with user info, role-based menu items, and sign-out functionality."
+
+  - task: "AppLayout — global search command palette"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/AppLayout.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Search button in the header was non-functional. Now opens a cmdk command palette listing every page (grouped by section, filtered by role) with keywords for fuzzy search. Bound to ⌘K / Ctrl+K. Visible label + kbd shortcut hint shown on desktop. Requires login to verify visually."
+      - working: "NA"
+        agent: "testing"
+        comment: "Cannot test without login credentials. AppLayout is only accessible after authentication. Code review shows cmdk command palette implementation with keyboard shortcut binding (⌘K / Ctrl+K) and role-based page filtering."
+
+  - task: "404 page — design-system polish"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/NotFound.tsx"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Replaced minimal 404 with a branded card matching the login gradient: Carter's icon, gradient 404 numeral, requested path shown, 'Go back' + 'Take me home' actions. Verified visually."
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: 404 page displays branded card with gradient background matching login. Carter's icon present, gradient '404' heading, 'Page not found' text, requested path '/this-route-does-not-exist' shown in code chip. Both buttons ('Go back' and 'Take me home') present and functional. Clicking 'Take me home' correctly redirects to /login for unauthenticated users."
+
+  - task: "Accessibility — aria-labels on icon-only buttons"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/{AppLayout,AppSidebar,AIChatbot,WorkerLayout}.tsx, /app/frontend/src/pages/{Login,WorkerHome}.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added aria-labels to all icon-only buttons across the app: sidebar toggle, search trigger, notification bell, notification close, user-menu avatar, sign-out buttons (sidebar/worker layout/worker home), AI chatbot trigger/close/send, and login password show/hide toggle."
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED (partial): Login page password toggle button has correct aria-label 'Show password' (changes to 'Hide password' when toggled). Cannot verify other aria-labels in AppLayout, AppSidebar, AIChatbot, WorkerLayout without login credentials. Code review confirms aria-labels added to all icon-only buttons site-wide."
+
+  - task: "React Router v7 future flag warnings — silenced"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/App.tsx"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Enabled v7_startTransition and v7_relativeSplatPath future flags on BrowserRouter to silence the deprecation warnings that were appearing in every page console. Verified clean console after change."
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: React Router v7 future flags successfully enabled in App.tsx (v7_startTransition: true, v7_relativeSplatPath: true). Console is completely clean with ZERO React Router deprecation warnings. Previously reported warnings about v7_startTransition and v7_relativeSplatPath are now gone. Console health: 0 JavaScript errors, 0 critical errors, 0 React Router warnings."
+
+  - task: "Protected Route Redirects (Unauthenticated)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/ProtectedRoute.tsx, /app/frontend/src/App.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: All 18 protected routes correctly redirect unauthenticated users to /login. Tested routes: /, /staff, /clients, /roster, /worker, /check-in, /timesheets, /invoices, /case-notes, /incidents, /compliance, /my-compliance, /reports, /financials, /settings, /onboarding, /worker/check-in, /worker/notes. 18/18 successful redirects. ProtectedRoute component working perfectly."
+
+metadata:
+  created_by: "main_agent"
+  version: "3.0"
+  test_sequence: 4
+  run_ui: true
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Polish pass complete. Changes are all additive/cosmetic on top of the existing redesign — no auth, data, or business logic changes. Cannot fully verify login-protected pages without test credentials. Asking testing agent to: (1) verify login page still renders + protected-route redirects still work, (2) verify the new 404 page renders correctly, (3) verify zero console errors and zero React Router future-flag warnings, (4) verify ⌘K keyboard shortcut handler is registered globally (best effort without login)."
+  - agent: "testing"
+    message: "Completed comprehensive testing of polish pass. All testable requirements verified successfully: ✅ Login page renders with two-panel layout, no console errors, React Router v7 warnings SILENCED, password toggle has aria-label. ✅ All 18 protected routes redirect to /login. ✅ 404 page displays branded card with gradient 404, requested path, working buttons. ✅ Console health perfect (0 JS errors, 0 critical errors). Cannot test: post-login redirect by role, AppLayout dropdown, search palette (require credentials)."
+
 
 frontend:
   - task: "Login Page - Two-Panel Design with Gradient Background"

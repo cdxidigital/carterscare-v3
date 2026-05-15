@@ -8,14 +8,24 @@ import cartersLogo from "@/assets/Carters-Logo.png";
 import cartersIcon from "@/assets/icon.png";
 
 export default function Login() {
-  const { signIn, session, loading: authLoading } = useAuth();
+  const { signIn, session, loading: authLoading, role, isAdmin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
 
+  // Once authenticated, route by role — avoids the flash of redirecting workers
+  // through `/` (admin-only) and bouncing them to `/worker`.
   if (!authLoading && session) {
-    return <Navigate to="/" replace />;
+    if (role === null) {
+      // Session exists but role still resolving — show a small spinner
+      return (
+        <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #f5f3ff 0%, #ede9fe 30%, #dbeafe 70%, #e0f2fe 100%)" }}>
+          <Loader2 className="h-6 w-6 animate-spin text-purple-500" />
+        </div>
+      );
+    }
+    return <Navigate to={isAdmin ? "/" : "/worker"} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,7 +131,7 @@ export default function Login() {
                       maxLength={128}
                       className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all"
                     />
-                    <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <button type="button" onClick={() => setShowPw(!showPw)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                       {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>

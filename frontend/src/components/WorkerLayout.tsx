@@ -115,6 +115,7 @@ export function WorkerLayout({
             {showSignOut && (
               <button
                 onClick={() => signOut()}
+                aria-label="Sign out"
                 className="h-8 w-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center text-slate-500 hover:text-red-500 transition-colors shadow-sm"
                 title="Sign out"
               >

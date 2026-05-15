@@ -113,6 +113,7 @@ export function AIChatbot() {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             onClick={() => setOpen(true)}
+            aria-label="Open AI assistant"
             className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-2xl text-white shadow-xl flex items-center justify-center hover:opacity-90 hover:scale-105 transition-all"
             style={{ background: "linear-gradient(135deg, #a78bfa, #8b5cf6)" }}
           >
@@ -151,6 +152,7 @@ export function AIChatbot() {
                 </div>
                 <button
                   onClick={() => setOpen(false)}
+                  aria-label="Close AI assistant"
                   className="h-8 w-8 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
                 >
                   <X className="h-4 w-4" />
@@ -249,6 +251,7 @@ export function AIChatbot() {
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
+                aria-label="Send message"
                 className="h-10 w-10 rounded-xl text-white flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50 shadow-sm"
                 style={{ background: "linear-gradient(135deg, #a78bfa, #8b5cf6)" }}
               >

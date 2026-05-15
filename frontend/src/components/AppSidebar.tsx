@@ -248,6 +248,7 @@ export function AppSidebar() {
               </div>
               <button
                 onClick={() => signOut()}
+                aria-label="Sign out"
                 className="text-muted-foreground hover:text-destructive transition-colors shrink-0 ml-2 p-1 rounded-lg hover:bg-destructive/10"
                 title="Sign out"
               >
