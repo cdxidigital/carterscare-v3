@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { fullName } from "@/lib/display-names";
+import { ClientLink } from "@/components/ClientLink";
+import { StaffLink } from "@/components/StaffLink";
 import {
   Avatar, PrimaryButton, SearchInput, EmptyState,
   DialogOverlay, DialogHeader, FormField, FormSelect, FormTextarea
@@ -44,7 +46,7 @@ export default function CaseNotes() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("case_notes")
-        .select("*, staff:staff_id(first_name, last_name, preferred_name), client:client_id(first_name, last_name, preferred_name)")
+        .select("*, staff:staff_id(id, first_name, last_name, preferred_name), client:client_id(id, first_name, last_name, preferred_name)")
         .order("note_date", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -107,9 +109,18 @@ export default function CaseNotes() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div>
-                        <p className="text-sm font-bold text-foreground">{fullName(n.client)}</p>
+                        <ClientLink
+                          clientId={n.client?.id}
+                          name={fullName(n.client)}
+                          className="text-sm font-bold text-foreground hover:text-purple-600 transition-colors block"
+                        />
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {fullName(n.staff)} · {format(new Date(n.note_date), "MMM d, yyyy h:mm a")}
+                          <StaffLink
+                            staffId={n.staff?.id}
+                            name={fullName(n.staff)}
+                            className="hover:text-purple-600 transition-colors"
+                          />
+                          {" "}· {format(new Date(n.note_date), "MMM d, yyyy h:mm a")}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">

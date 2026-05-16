@@ -1,4 +1,4 @@
-import { AppLayout } from "@/components/AppLayout";
+import { PageShell } from "@/components/PageShell";
 import { Download, CheckCircle, Clock, Loader2, Receipt } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +9,8 @@ import { formatPerthDate, formatPerthTime, extractPerthTime } from "@/lib/perth-
 import { TimesheetDetailDialog } from "@/components/timesheets/TimesheetDetailDialog";
 import { fullName } from "@/lib/display-names";
 import { Avatar, TableContainer, TableHead, Th, Td, OutlineButton, StatusBadge, EmptyState } from "@/components/ui-kit";
+import { ClientLink } from "@/components/ClientLink";
+import { StaffLink } from "@/components/StaffLink";
 
 export default function Timesheets() {
   const [selectedTimesheet, setSelectedTimesheet] = useState<any>(null);
@@ -18,7 +20,7 @@ export default function Timesheets() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("timesheets")
-        .select("*, staff:staff_id(first_name, last_name, preferred_name), client:client_id(first_name, last_name, preferred_name)")
+        .select("*, staff:staff_id(id, first_name, last_name, preferred_name), client:client_id(id, first_name, last_name, preferred_name)")
         .order("shift_date", { ascending: false })
         .limit(50);
       if (error) throw error;
@@ -50,7 +52,7 @@ export default function Timesheets() {
   const approvedCount = timesheets.filter((t: any) => t.status === "approved" || t.status === "paid").length;
 
   return (
-    <AppLayout title="Timesheets">
+    <PageShell title="Timesheets">
       <div className="space-y-5">
         {/* Stats */}
         <div className="grid grid-cols-3 gap-4">
@@ -107,10 +109,22 @@ export default function Timesheets() {
                     <Td>
                       <div className="flex items-center gap-2.5">
                         <Avatar name={fullName(t.staff)} size="sm" />
-                        <span className="text-sm font-semibold text-foreground">{fullName(t.staff)}</span>
+                        <StaffLink
+                          staffId={t.staff?.id}
+                          name={fullName(t.staff)}
+                          stopPropagation
+                          className="text-sm font-semibold text-foreground hover:text-purple-600"
+                        />
                       </div>
                     </Td>
-                    <Td><span className="text-sm text-muted-foreground">{fullName(t.client)}</span></Td>
+                    <Td>
+                      <ClientLink
+                        clientId={t.client?.id}
+                        name={fullName(t.client)}
+                        stopPropagation
+                        className="text-sm text-muted-foreground hover:text-purple-600"
+                      />
+                    </Td>
                     <Td className="hidden md:table-cell"><span className="text-sm text-muted-foreground">{formatPerthDate(t.shift_date)}</span></Td>
                     <Td className="hidden lg:table-cell">
                       <span className="text-sm text-muted-foreground">
@@ -133,6 +147,6 @@ export default function Timesheets() {
       {selectedTimesheet && (
         <TimesheetDetailDialog timesheet={selectedTimesheet} onClose={() => setSelectedTimesheet(null)} />
       )}
-    </AppLayout>
+    </PageShell>
   );
 }

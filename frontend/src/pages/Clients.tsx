@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { AppLayout } from "@/components/AppLayout";
+import { useSearchParams } from "react-router-dom";
+import { PageShell } from "@/components/PageShell";
 import { Plus, MoreHorizontal, Loader2, Pencil, Trash2, UserCircle, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { fullName } from "@/lib/display-names";
 import { Avatar, SearchInput, PrimaryButton, StatusBadge, EmptyState } from "@/components/ui-kit";
+import { StaffLink } from "@/components/StaffLink";
 
 const TABS = [
   { key: "all", label: "All Clients", gradient: "linear-gradient(135deg, #a78bfa, #8b5cf6)" },
@@ -44,6 +46,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
 export default function Clients() {
   const { isAdmin } = useAuth();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showAdd, setShowAdd] = useState(false);
   const [editClient, setEditClient] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -58,6 +61,20 @@ export default function Clients() {
       return data;
     },
   });
+
+  // Deep-link: ?client=<id> auto-opens that client's record. Used by <ClientLink>.
+  useEffect(() => {
+    const id = searchParams.get("client");
+    if (!id || clientsData.length === 0) return;
+    const target = clientsData.find((c: any) => c.id === id);
+    if (target) {
+      setEditClient(target);
+      // Clear the param so refreshes/back-button don't re-open repeatedly.
+      const next = new URLSearchParams(searchParams);
+      next.delete("client");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, clientsData, setSearchParams]);
 
   const { data: assignments = [] } = useQuery({
     queryKey: ["client-staff-assignments"],
@@ -121,7 +138,7 @@ export default function Clients() {
   }, [clientsData]);
 
   return (
-    <AppLayout title="Clients">
+    <PageShell title="Clients">
       <div className="space-y-5">
         {/* Tab pills */}
         <div className="flex flex-wrap gap-2">
@@ -185,16 +202,20 @@ export default function Clients() {
                   <div className="h-1" style={{ background: TABS.find(t => t.key === category)?.gradient || TABS[0].gradient }} />
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => setEditClient(c)}
+                        className="flex items-center gap-3 text-left group min-w-0 flex-1 pr-2"
+                        title={`Open ${fullName(c)}'s record`}
+                      >
                         <Avatar name={fullName(c)} size="md" />
-                        <div>
-                          <h3 className="text-sm font-bold text-foreground">{fullName(c)}</h3>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-foreground group-hover:text-purple-600 transition-colors truncate">{fullName(c)}</h3>
                           {c.preferred_name && c.preferred_name !== c.first_name && (
-                            <p className="text-[11px] text-muted-foreground">Legal: {c.first_name} {c.last_name}</p>
+                            <p className="text-[11px] text-muted-foreground truncate">Legal: {c.first_name} {c.last_name}</p>
                           )}
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1">
+                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${catColors.bg} ${catColors.text} ${catColors.border}`}>
                           {category === "ndis" ? "NDIS" : category === "aged_care" ? "Aged Care" : "Other"}
                         </span>
@@ -234,9 +255,12 @@ export default function Clients() {
                           <p className="text-muted-foreground mb-1.5">Assigned Workers</p>
                           <div className="flex flex-wrap gap-1">
                             {assigned.map((s: any) => (
-                              <span key={s.id} className="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-semibold">
-                                {fullName(s)}
-                              </span>
+                              <StaffLink
+                                key={s.id}
+                                staffId={s.id}
+                                name={fullName(s)}
+                                className="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-semibold hover:bg-purple-100 transition-colors"
+                              />
                             ))}
                           </div>
                         </div>
@@ -249,7 +273,7 @@ export default function Clients() {
           </div>
         )}
       </div>
-    </AppLayout>
+    </PageShell>
   );
 }
 

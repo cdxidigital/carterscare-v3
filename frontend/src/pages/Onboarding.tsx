@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppLayout } from "@/components/AppLayout";
+import { PageShell } from "@/components/PageShell";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircle2, Circle, ChevronRight, ChevronLeft, Heart, Shield,
@@ -87,7 +87,7 @@ export default function Onboarding() {
   const allDone = totalTasks > 0 && completedTasks === totalTasks && unacknowledgedPolicies.length === 0;
 
   return (
-    <AppLayout title="Staff Onboarding">
+    <PageShell title="Staff Onboarding">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Progress bar */}
         <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function Onboarding() {
           </button>
         </div>
       </div>
-    </AppLayout>
+    </PageShell>
   );
 }
 

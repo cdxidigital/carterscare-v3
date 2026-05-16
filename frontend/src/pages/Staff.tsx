@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 import { Plus, CheckCircle, XCircle, Loader2, MoreHorizontal, Pencil, Trash2, Users } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,6 +12,7 @@ import { Avatar, SearchInput, TableContainer, TableHead, Th, Td, PrimaryButton, 
 
 export default function Staff() {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showAdd, setShowAdd] = useState(false);
   const [editStaff, setEditStaff] = useState<any>(null);
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
@@ -24,6 +26,19 @@ export default function Staff() {
       return data;
     },
   });
+
+  // Deep-link: ?staff=<id> auto-opens that staff member's record. Used by <StaffLink>.
+  useEffect(() => {
+    const id = searchParams.get("staff");
+    if (!id || staffData.length === 0) return;
+    const target = staffData.find((s: any) => s.id === id);
+    if (target) {
+      setEditStaff(target);
+      const next = new URLSearchParams(searchParams);
+      next.delete("staff");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, staffData, setSearchParams]);
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -130,15 +145,19 @@ export default function Staff() {
                 {filteredStaff.map((s: any) => (
                   <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
                     <Td>
-                      <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => setEditStaff(s)}
+                        className="flex items-center gap-3 text-left group"
+                        title={`Open ${s.first_name} ${s.last_name}'s record`}
+                      >
                         <Avatar name={`${s.first_name} ${s.last_name}`} size="sm" />
                         <div>
-                          <p className="text-sm font-semibold text-foreground">{s.first_name} {s.last_name}</p>
+                          <p className="text-sm font-semibold text-foreground group-hover:text-purple-600 transition-colors">{s.first_name} {s.last_name}</p>
                           {s.preferred_name && s.preferred_name !== s.first_name && (
                             <p className="text-[11px] text-muted-foreground">Goes by: {s.preferred_name}</p>
                           )}
                         </div>
-                      </div>
+                      </button>
                     </Td>
                     <Td><span className="text-sm text-foreground capitalize">{s.role?.replace(/_/g, " ") || "—"}</span></Td>
                     <Td className="hidden md:table-cell"><span className="text-sm text-muted-foreground capitalize">{s.employment_type?.replace(/_/g, " ") || "—"}</span></Td>

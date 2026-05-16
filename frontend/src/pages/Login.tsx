@@ -56,7 +56,7 @@ export default function Login() {
           <div className="flex items-center justify-center gap-3 mb-8">
             <img src={cartersIcon} alt="" className="h-16 w-16 rounded-2xl shadow-xl" />
             <div className="text-left">
-              <h1 className="text-3xl font-black text-slate-800 leading-tight">Carter's</h1>
+              <h1 className="text-3xl font-black text-slate-800 leading-tight">Carters</h1>
               <h1 className="text-3xl font-black leading-tight" style={{ background: "linear-gradient(135deg, #8b5cf6, #3b82f6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Care</h1>
             </div>
           </div>
@@ -97,7 +97,7 @@ export default function Login() {
             <div className="p-8">
               <div className="mb-7">
                 <h2 className="text-2xl font-bold text-slate-800">Welcome back</h2>
-                <p className="text-sm text-slate-500 mt-1">Sign in to your Carter's Care account</p>
+                <p className="text-sm text-slate-500 mt-1">Sign in to your Carters Care account</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">

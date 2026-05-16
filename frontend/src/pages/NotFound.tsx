@@ -18,7 +18,7 @@ const NotFound = () => {
 
         <div className="bg-white rounded-3xl shadow-xl border border-white/80 p-8">
           <div className="flex justify-center mb-4">
-            <img src={cartersIcon} alt="Carter's Care" className="h-14 w-14 rounded-2xl shadow-md" />
+            <img src={cartersIcon} alt="Carters Care" className="h-14 w-14 rounded-2xl shadow-md" />
           </div>
 
           <h1

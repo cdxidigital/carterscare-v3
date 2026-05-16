@@ -150,7 +150,7 @@ export function AppSidebar() {
         {!collapsed && (
           <div className="flex flex-col leading-tight">
             <span className="text-[13px] font-bold tracking-tight" style={{ color: "#2d1766" }}>
-              Carter's Care
+              Carters Care
             </span>
             <span className="text-[10px] text-muted-foreground font-medium tracking-wide uppercase">
               Platform

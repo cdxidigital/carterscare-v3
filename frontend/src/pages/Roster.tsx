@@ -1,4 +1,4 @@
-import { AppLayout } from "@/components/AppLayout";
+import { PageShell } from "@/components/PageShell";
 import { ChevronLeft, ChevronRight, Loader2, Plus, CalendarDays } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, useMemo } from "react";
@@ -47,7 +47,7 @@ export default function Roster() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("timesheets")
-        .select("*, staff:staff_id(id, first_name, last_name, preferred_name), client:client_id(first_name, last_name, preferred_name)")
+        .select("*, staff:staff_id(id, first_name, last_name, preferred_name), client:client_id(id, first_name, last_name, preferred_name)")
         .gte("shift_date", format(currentWeekStart, "yyyy-MM-dd"))
         .lte("shift_date", format(currentWeekEnd, "yyyy-MM-dd"))
         .order("start_time");
@@ -107,7 +107,7 @@ export default function Roster() {
   const today = getPerthDate();
 
   return (
-    <AppLayout title="Roster">
+    <PageShell title="Roster">
       <div className="space-y-4">
         {/* Week navigator */}
         <div className="flex items-center justify-between">
@@ -246,6 +246,6 @@ export default function Roster() {
           clientList={clientList}
         />
       )}
-    </AppLayout>
+    </PageShell>
   );
 }

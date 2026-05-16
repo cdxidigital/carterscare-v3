@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getPerthGreeting, getPerthDate, formatPerthTime } from "@/lib/perth-time";
 import { useNavigate } from "react-router-dom";
+import { ClientLink } from "@/components/ClientLink";
+import { StaffLink } from "@/components/StaffLink";
 
 // Generate avatar initials + color from name
 function getAvatarProps(name: string) {
@@ -157,7 +159,7 @@ export default function Dashboard() {
       const today = getPerthDate();
       const { data } = await supabase
         .from("timesheets")
-        .select("*, staff:staff_id(first_name, last_name, preferred_name), client:client_id(first_name, last_name)")
+        .select("*, staff:staff_id(id, first_name, last_name, preferred_name), client:client_id(id, first_name, last_name)")
         .gte("shift_date", today)
         .order("shift_date")
         .order("start_time")
@@ -333,9 +335,17 @@ export default function Dashboard() {
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate">{staffName}</p>
+                        <StaffLink
+                          staffId={shift.staff?.id}
+                          name={staffName}
+                          className="text-sm font-semibold text-foreground truncate hover:text-purple-600 transition-colors block"
+                        />
                         <p className="text-xs text-muted-foreground truncate">
-                          {clientName}
+                          <ClientLink
+                            clientId={shift.client?.id}
+                            name={clientName}
+                            className="hover:text-purple-600 transition-colors"
+                          />
                           {isToday ? "" : ` · ${shiftDate.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}`}
                         </p>
                       </div>
@@ -402,9 +412,18 @@ export default function Dashboard() {
                         {avatarProps.initials}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{c.staff_name}</p>
+                        <StaffLink
+                          staffId={c.staff_id}
+                          name={c.staff_name || "Unknown"}
+                          className="text-xs font-semibold text-foreground truncate hover:text-purple-600 transition-colors block"
+                        />
                         <p className="text-[10px] text-muted-foreground truncate">
-                          {c.client_name || "No client"} · {c.check_in_time ? formatPerthTime(c.check_in_time) : "—"}
+                          <ClientLink
+                            clientId={c.client_id}
+                            name={c.client_name || "No client"}
+                            className="hover:text-purple-600 transition-colors"
+                          />
+                          {" "}· {c.check_in_time ? formatPerthTime(c.check_in_time) : "—"}
                         </p>
                       </div>
                       <span

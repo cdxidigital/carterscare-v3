@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppLayout } from "@/components/AppLayout";
+import { PageShell } from "@/components/PageShell";
 import { Plus, AlertTriangle, AlertCircle, Shield, Pill, Loader2, Lock, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ export default function Incidents() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("incidents")
-        .select("*, reporter:reported_by(first_name, last_name, preferred_name), client:client_id(first_name, last_name, preferred_name)")
+        .select("*, reporter:reported_by(id, first_name, last_name, preferred_name), client:client_id(id, first_name, last_name, preferred_name)")
         .order("incident_date", { ascending: false })
         .limit(50);
       if (error) throw error;
@@ -54,7 +54,7 @@ export default function Incidents() {
   const openCount = incidents.filter((i: any) => i.status === "open" || i.status === "investigating").length;
 
   return (
-    <AppLayout title="Incident Reports">
+    <PageShell title="Incident Reports">
       <div className="space-y-5">
         {/* Top stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -165,7 +165,7 @@ export default function Incidents() {
           </div>
         )}
       </div>
-    </AppLayout>
+    </PageShell>
   );
 }
 

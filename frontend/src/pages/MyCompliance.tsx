@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppLayout } from "@/components/AppLayout";
+import { PageShell } from "@/components/PageShell";
 import { Upload, FileText, CheckCircle, AlertTriangle, XCircle, Loader2, X, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -62,16 +62,16 @@ export default function MyCompliance() {
 
   if (!staffId) {
     return (
-      <AppLayout title="My Compliance">
+      <PageShell title="My Compliance">
         <div className="rounded-xl bg-card p-12 shadow-card border border-border/50 text-center">
           <p className="text-muted-foreground text-sm">Your account is not linked to a staff record. Contact your administrator.</p>
         </div>
-      </AppLayout>
+      </PageShell>
     );
   }
 
   return (
-    <AppLayout title="My Compliance">
+    <PageShell title="My Compliance">
       <div className="space-y-4">
         {/* Progress card */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -162,7 +162,7 @@ export default function MyCompliance() {
           </div>
         )}
       </div>
-    </AppLayout>
+    </PageShell>
   );
 }
 
